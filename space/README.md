@@ -9,14 +9,22 @@ pinned: false
 
 # LoL-Breaker Scorebook
 
-A compact, static explorer for precomputed historical C20G series probabilities. Select aliased teams and lineups, compare BO1/BO3/BO5, rearrange a four-team bracket, and inspect historical favorite calibration. The bracket enumerates all paths exactly under independent match outcomes and fixed semifinals; it does not model shared team uncertainty.
- 
-## How the research model works
- 
-C20G builds on player histories with 16 recent maps, three longer-term summaries (90, 180 and 365 days), and one learned token, alongside rating and MLP experts, competition-region context, and SpringRank, Bradley–Terry, PageRank and SyncRank graph signals. An expanding monthly connector combines sports signals without odds. Organization is excluded for these hypothetical rosters. Each numbered player has their own distinct alternate; one substitution per team can be selected. This Space reads a separately reviewed `scenarios.json` export; it does not perform live inference or call a prediction API.
- 
-## Evidence and limits
- 
-On 2,722 regional-supported series from February through 8 September 2026, C20G recorded log loss 0.530957, Brier 0.178653, ECE-10 2.06%, and accuracy 73.00%. The favorite-win chart does not reproduce the published ECE-10. This is development-exposed historical evidence, not authenticated issued forecasts or prospective verification. Point scores do not prove a ranking; the study failed its joint success and subgroup guards. The fictional scenario menu is not the historical evaluation cohort.
- 
-The [project repository](https://github.com/melzak252/lol-breaker) contains the project. Its [older v4 replay](https://huggingface.co/datasets/Melzak/lol-breaker-replay) concerns C20R, not C20G. Original project source is MIT licensed; third-party data remain subject to their own terms. Research and education only; not financial advice or a live forecast. LoL-Breaker is not endorsed by Riot Games.
+Explore historical League of Legends win probabilities for four LCK teams. Change the series length, try a guest player, rearrange a four-team bracket, and compare predictions with past results.
+
+## What the choices mean
+
+Each lineup comes from the team's last available LCK map before 8 September 2026, not its current roster. Each guest comes from the same role on the named donor team. Guest swaps are hypothetical, not signed substitutions. One guest can be chosen per team.
+
+The chances were calculated for this demo by the C20G research model. This page does not run the model or call a prediction API. The bracket adds up every possible path through fixed semifinals and a final. It assumes matches are independent and does not model uncertainty shared across matches.
+
+## How the model works
+
+C20G uses players' recent games and longer-term history, ratings and league context. It also looks at who each player has faced. It combines these signals each month without bookmaker odds. Team organization is excluded for these hypothetical lineups.
+
+## What the results mean
+
+In 2,722 supported series from February through 8 September 2026, C20G recorded log loss 0.530957, Brier 0.178653, ECE-10 2.06%, and accuracy 73.00%. Log loss and Brier measure the quality of predicted probabilities; lower is better. ECE-10 summarizes how closely predictions match results across ten groups. The chart uses a different view, comparing predicted favorite chances with actual favorite wins, and does not reproduce that ECE-10.
+
+Researchers had already explored this period while developing the model. The results are not verified forecasts made in advance, and the study did not meet its tests for improvement across groups. They do not prove a betting edge, live readiness, or that C20G is the best model. The four-team demo is separate from the historical results.
+
+The [project repository](https://github.com/melzak252/lol-breaker) contains more about the project. The [older v4 replay](https://huggingface.co/datasets/Melzak/lol-breaker-replay) concerns C20R, a different model. Original project source is MIT licensed; third-party data remain subject to their own terms. Research and education only, not financial advice. LoL-Breaker is not endorsed by Riot Games.

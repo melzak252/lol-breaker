@@ -48,7 +48,7 @@
         </div>
       </div>
       <div id="status" class="notice" role="status">
-        Loading the reviewed scenario export…
+        Loading matchups…
       </div>
       <div id="experience" hidden>
         <section
@@ -61,7 +61,7 @@
               <p class="eyebrow">01 / Matchup</p>
               <h2 id="match-title">Set the teams</h2>
             </div>
-            <p>Four aliases · six lineup choices each</p>
+            <p>Four LCK teams · six lineup choices each</p>
           </div>
           <div class="match-controls">
             <label>Left team<select id="team-a"></select></label>
@@ -105,17 +105,18 @@
               <span id="split-a"></span><span id="split-b"></span>
             </div>
             <div class="split-caption">
-              <span>Precomputed C20G output</span
-              ><span>Complementary probabilities</span>
+              <span>Calculated for this demo by C20G</span
+              ><span>Chances add up to 100%</span>
             </div>
           </div>
           <div class="lineup-heading">
             <div>
               <h3>Lineup cards</h3>
               <p>
-                Choose the starting five or replace one numbered player with
-                that player's own alternate. Each player has a distinct
-                alternate; numbers are labels, not roles.
+                These lineups come from each team's last available LCK
+                map before 8 September 2026, not its current roster. Try one
+                guest from the same role per team. Swaps are hypothetical, not
+                signings.
               </p>
             </div>
             <span>One substitution per team</span>
@@ -132,7 +133,7 @@
               <p class="eyebrow">02 / Tournament</p>
               <h2 id="bracket-title">Four teams. One champion.</h2>
             </div>
-            <p>Exact enumeration · fixed semifinals</p>
+            <p>Every possible path · fixed semifinals</p>
           </div>
           <p class="section-copy">
             Change the seeding to rearrange the semifinals. Every team uses its
@@ -142,9 +143,9 @@
             <div>
               <div class="seed-grid" id="seeds"></div>
               <p class="fine-print">
-                Seeds 1 vs 2 and 3 vs 4; winners meet in the final. No
-                reseeding. Match outcomes are assumed independent conditional on
-                the selected scenarios.
+                Seeds 1 vs 2 and 3 vs 4. The winners meet in the final, with no
+                reseeding. Each match is treated as independent, given the
+                chosen lineups.
               </p>
             </div>
             <div class="champions">
@@ -166,14 +167,14 @@
               <p class="eyebrow">03 / Research evidence</p>
               <h2 id="calibration-title">Probability, in perspective</h2>
             </div>
-            <p>Historical cohort · not the scenario menu</p>
+            <p>Historical results · separate from these lineup choices</p>
           </div>
           <div class="evidence-layout">
             <div>
               <p class="section-copy">
-                Calibration compares the model’s average favorite confidence
-                with how often favorites actually won. Select a bin to inspect
-                its sample size and values. Bars run from 0% to 100%.
+                How often did the predicted favorite win? Each group compares
+                its average predicted chance with actual wins. Select a group to
+                see the number of series. Bars run from 0% to 100%.
               </p>
               <div class="legend">
                 <span><i class="legend-model"></i> Mean predicted</span
@@ -187,7 +188,7 @@
               <p class="chart-axis">Favorite forecast probability</p>
             </div>
             <div class="bin-detail">
-              <p class="eyebrow">Selected bin</p>
+              <p class="eyebrow">Selected group</p>
               <h3 id="bin-range"></h3>
               <div id="bin-details" aria-live="polite"></div>
               <p id="cohort"></p>
@@ -204,33 +205,29 @@
             <div>
               <h3>From history to forecast</h3>
               <p>
-                C20G builds on player histories with 16 recent maps, three
-                longer-term summaries (90, 180 and 365 days), and one learned
-                token, plus rating and MLP experts and competition-region
-                context. SpringRank, Bradley–Terry, PageRank and SyncRank supply
-                graph signals. An expanding monthly connector combines sports
-                signals without odds. Organization is excluded for these
-                hypothetical rosters.
+                C20G uses each player's recent games and longer-term history,
+                ratings and league context. It also looks at who each player has
+                faced. It combines those signals each month without bookmaker
+                odds. Team organization is excluded for these hypothetical lineups.
               </p>
             </div>
             <div>
-              <h3>Scenarios, not live inference</h3>
+              <h3>Historical lineups, hypothetical guests</h3>
               <p>
-                The menu uses a finite, precomputed historical export at a fixed
-                cutoff. Team names and numbered players are aliases for
-                hypothetical lineups, not verified historical rosters or player
-                roles. Each matrix contains series win probabilities for pairs
-                of lineups and best-of formats.
+                Each lineup comes from the team's last available LCK map
+                before 8 September 2026, not its current roster. Guest swaps use
+                a player from the same role on the named donor team. They are
+                hypothetical and do not imply a signing. These chances were
+                calculated for this demo, not by a live model.
               </p>
             </div>
             <div>
               <h3>From matchup to champion</h3>
               <p>
-                The bracket combines every possible semifinal and final path
-                exactly, assuming independent match outcomes and no reseeding.
-                It does not simulate shared team uncertainty. Calibration
-                describes the historical evaluation cohort, not the four-team
-                menu.
+                The bracket adds up every possible path through two semifinals
+                and a final. It assumes matches are independent and does not
+                reseed. The historical results chart is separate from the four
+                teams and lineups in this demo.
               </p>
             </div>
             <div>
@@ -238,18 +235,21 @@
               <p>
                 On 2,722 regional-supported series from February through 8
                 September 2026, C20G recorded log loss 0.530957, Brier 0.178653,
-                ECE-10 2.06%, and accuracy 73.00%. The favorite-win chart does
-                not reproduce the published ECE-10.
+                ECE-10 2.06%, and accuracy 73.00%. Log loss and Brier measure
+                the quality of predicted probabilities; lower is better. ECE-10
+                summarizes how closely predictions match results across ten
+                groups. The favorite-win chart uses a different view and does
+                not reproduce that ECE-10.
               </p>
             </div>
             <div>
               <h3>What the evidence cannot show</h3>
               <p>
-                This is development-exposed historical research, not
-                authenticated issued forecasts or prospective verification.
-                Point scores do not prove a ranking; the study failed its joint
-                success and subgroup guards. It does not establish a betting
-                edge or live readiness.
+                Researchers had already explored this historical period while
+                developing the model. These were not verified forecasts made in
+                advance. The study did not meet its tests for improvement across
+                groups, so these results do not prove the model is best, ready
+                for live use, or useful for betting.
               </p>
             </div>
           </div>

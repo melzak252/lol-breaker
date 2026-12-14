@@ -1,12 +1,12 @@
 # Architecture
 
-LoL-Breaker combines historical modeling and evaluation with a local application for manual match and betting analysis. The application does **not** place bets automatically. Local configuration is not evidence of a deployment or financial performance.
+LoL-Breaker studies historical match predictions and provides a local app for reviewing matches and bets. The app does **not** place bets automatically. A local setting does not mean the model is deployed or profitable.
 
 ## How C20G works
 
-C20G is an odds-free historical research reference. Its player-history inputs include the **16 most recent maps**, three longer-term summaries (90, 180 and 365 days), and one learned token. Ratings and regional context also contribute to the sports estimate. Four graph signals—**SpringRank, Bradley–Terry, PageRank and SyncRank**—summarize prior competition connections. An expanding monthly connector combines the sports estimate and graph signals into a series probability.
+C20G is an odds-free historical research model. Its player history includes the **16 most recent maps**, three longer-term summaries (90, 180 and 365 days), and one learned token. Ratings and regional context also help form a sports estimate. Four graph signals summarize connections from past competitions: **SpringRank, Bradley–Terry, PageRank and SyncRank**. A connector fitted each month combines those signals with the sports estimate to produce a series probability.
 
-For example, two players can have identical win rates against very different opponents. The graph captures information about those connections; it does not guarantee a better forecast. Historical roster and release scenarios are not authenticated live forecasts; see the [scorecard and failed guards](C20G.md).
+For example, two players can have identical win rates against very different opponents. The graph adds information about those connections, but it does not guarantee a better forecast. Historical lineup and release scenarios are not verified live forecasts. See the [scorecard and failed checks](C20G.md).
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ flowchart LR
 
 ## Interactive explorer
 
-The [static explorer](../space/README.md) reads precomputed C20G probabilities for fictional lineups, rather than loading a model or calling a prediction API. It displays best-of-one, best-of-three and best-of-five matchups and a historical calibration view. Its bracket enumerates fixed semifinals and a final exactly; it assumes match outcomes are independent given the selected scenarios, and does not model shared team uncertainty. See [bracket arithmetic](../space/math.js) and its [numerical cases](../tests/portfolio_space.test.cjs). Match accuracy does not certify tournament probabilities.
+The [static explorer](../space/README.md) reads precomputed C20G probabilities for real historical LCK fives from before September 8, 2026. The comparisons use real players without organization effects, and role-matched swaps between teams are hypothetical. These scenarios are separate from the 2,722-series assessment. The explorer does not load a model or call a prediction API. You can compare best-of-one, best-of-three and best-of-five matchups and explore historical calibration, which compares predicted probabilities with outcomes. The bracket calculates every path through fixed semifinals and a final. It assumes match outcomes are independent for the selected scenarios and does not model shared team uncertainty. See [bracket arithmetic](../space/math.js) and its [numerical cases](../tests/portfolio_space.test.cjs). Accurate match predictions do not certify tournament probabilities.
 
 ```mermaid
 flowchart LR
@@ -42,7 +42,7 @@ flowchart LR
     D --> W[Manual wallet records]
 ```
 
-Missing rosters, clocks or artifacts can prevent a prediction. C20R is a documentation name, not a runtime selector; see the [serving configuration](../conf/base/c0_serving.json). A current market comparison is not closing-line value, and qualification is not proof of profitability.
+Missing lineups, times or model files can prevent a prediction. C20R is a name used in the documentation, not a runtime selector; see the [serving configuration](../conf/base/c0_serving.json). A comparison with current market prices is not closing-line value, which compares an entry price with a later reference. Qualifying an offer does not prove it will be profitable.
 
 See the [model catalog](MODEL_CATALOG.md) and [application guide](../betting_app/README.md) for identities, feature modes, operational prerequisites and policy limitations. Historical same-book shrinkage scenarios are not this application's two-other-book hybrid.
 
@@ -62,4 +62,4 @@ See the [model catalog](MODEL_CATALOG.md) and [application guide](../betting_app
 
 Model checkpoints, history caches, source data and generated receipts under `data/` are local artifacts, not generally GitHub files. Follow the [reproduction guide](REPRODUCING.md) for dependencies and data access. Retained outputs and frozen study directories should not be overwritten.
 
-A local model setting does not verify live source permissions, authentic roster or quote clocks, forecast issuance, execution prices or a deployed server. The app setup guide describes database and Compose precautions. For cohort-specific evidence and failed guards, use the [project report](PROJECT_REPORT.md) and dated [research journal](RESEARCH.md); archived architecture and research claims should be read in their original temporal context.
+A local model setting does not verify source permissions, lineup or quote times, forecast issuance, execution prices or a deployed server. The app setup guide explains database and Compose precautions. For evidence about each group of matches and failed checks, use the [project report](PROJECT_REPORT.md) and dated [research journal](RESEARCH.md). Read older research in the context of when it was written.

@@ -1,15 +1,15 @@
 # Reproduction guide
 
-Choose the route that matches what you want to inspect:
+Choose what you would like to try:
 
-1. [Public Scorebook Space](https://huggingface.co/spaces/Melzak/lol-breaker): interactive C20G-based **precomputed** examples; no live inference or prediction API.
-2. [Synthetic scenario](#clean-clone-synthetic-scenario): local, deterministic application mechanics without research artifacts.
-3. [Public DVC replay](#dvc-versioned-replay): anonymously restore 37 inputs and reproduce the older C20R saved-ledger aggregates in [PROJECT_REPORT.md](PROJECT_REPORT.md). This is not a C20G inference replay.
-4. [C20G research prerequisites](#c20g-research-prerequisites): model generation and historical research require additional artifacts not provided by the public replay.
+1. [Try the demo in your browser](https://huggingface.co/spaces/Melzak/lol-breaker). It displays precomputed C20G examples; it does not make live predictions.
+2. [See how the app handles a bet using made-up data](#clean-clone-synthetic-scenario). You do not need the research data.
+3. [Check the published numbers](#dvc-versioned-replay). Download 37 inputs anonymously and reproduce the older C20R results in [PROJECT_REPORT.md](PROJECT_REPORT.md). This does not recreate C20G predictions.
+4. [What you need to run C20G](#c20g-research-prerequisites). The public replay does not include all the files needed to recreate the research model.
 
 ## Static Scorebook locally
 
-The [Space](../space/README.md) contains 648 precomputed matchup/lineup/format scenarios and browser-side bracket calculations; the fictional inputs are not the historical evaluation cohort. It needs no model weights or prediction service. From the repository root:
+The [Space](../space/README.md) contains 648 precomputed probabilities using historical LCK team lineups. Optional same-role player swaps are hypothetical. Your browser also calculates bracket outcomes; the historical matches used for the calibration chart are separate. You do not need model weights or a prediction service. From the repository root:
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1 --directory space
@@ -25,7 +25,7 @@ These are interface and calculation examples, not live forecasts, model reproduc
 
 ## Clean-clone synthetic scenario
 
-The existing evaluator also has a deterministic, artifact-free scenario path:
+To try the deterministic scenario without research artifacts:
 
 ```bash
 python -m venv .venv
@@ -34,11 +34,11 @@ python -m pip install -e '.[demo]'
 python scripts/run_unified_betting_evaluation.py --demo
 ```
 
-The `demo` extra installs CPU-only NumPy, pandas, and scikit-learn constraints; it does not install PyTorch/CUDA or PyArrow. The runner passes inline synthetic quotes through the existing `UnifiedBettingEngine` qualification gates and `simulate_operational_portfolio`, then prints abstentions, tax configuration, overlapping capital reservations, and the ledger/capital trace. The exact `SYNTHETIC_SCENARIO_NOT_MODEL_EVIDENCE` status is deliberate: this is mechanics only, not a fitted model, sports result, or performance estimate. It reads no research data and contacts neither a database nor the network.
+The `demo` extra installs CPU-only NumPy, pandas, and scikit-learn constraints; it does not install PyTorch/CUDA or PyArrow. The runner passes synthetic quotes through `UnifiedBettingEngine` qualification gates and `simulate_operational_portfolio`. It prints abstentions, tax settings, overlapping capital reservations, and a ledger and capital trace. Its `SYNTHETIC_SCENARIO_NOT_MODEL_EVIDENCE` status means this demonstrates mechanics, not a fitted model, sports result, or performance estimate. It reads no research data and contacts neither a database nor the network.
 
 ## Saved-ledger replay
 
-[`scripts/reproduce_project_results.py`](../scripts/reproduce_project_results.py) scores the three market datasets, fixed shrinkage, saved snapshot opportunities, and latest-recorded closing CLV, while retaining standalone model, Glicko-2, finance, and wallet evidence. **No fitting, neural inference, scraping, database, or network access occurs.** [project_summary.json](results/project_summary.json) is the checked-in output, never a fallback input.
+[`scripts/reproduce_project_results.py`](../scripts/reproduce_project_results.py) replays the three market datasets, fixed shrinkage, saved snapshot opportunities, and latest-recorded closing CLV. It also retains standalone model, Glicko-2, finance, and wallet evidence. It does not fit models, run neural inference, scrape, or access a database or network. The checked-in [project_summary.json](results/project_summary.json) is a reference output, not a fallback input.
 
 ```bash
 .venv/bin/python scripts/reproduce_project_results.py --output-dir /tmp/c20r-readme-evidence-replay
@@ -65,7 +65,7 @@ To explicitly reproduce the DVC stage itself, rather than invoke the script dire
 
 The 37 input `.dvc` pointers, stage, lock, and code are versioned together. The default read-only HTTP remote serves the DVC objects from the public `Melzak/lol-breaker-replay` Hugging Face dataset, pinned to an immutable commit. Readers need no account or token. Upload credentials remain local and are never committed. The GitHub Release remains a backup; the named legacy Drive remote is not used.
 
-This stage covers saved-ledger aggregate replay only; it does not version the complete C20R inference/training closure or the prop-v2/draft model artifacts.
+This stage checks recorded C20R results. It does not provide everything needed to train C20R or generate its predictions, and it does not include the prop-v2 or draft model artifacts.
 
 ### DVC verification performed
 
@@ -73,7 +73,7 @@ An isolated anonymous restore of all 37 public replay inputs followed by the rep
 
 ## C20G research prerequisites
 
-The [C20G overview](C20G.md) describes the historical graph study and its limitations. The public Space contains precomputed scenarios, while the DVC target supplies the older C20R aggregate inputs. The research inputs, model weights and study artifacts needed to regenerate C20G forecasts are not supplied by that target; do not treat either route as a complete training or inference reproduction.
+The [C20G overview](C20G.md) explains the graph study and its limitations. The public Space shows precomputed scenarios, while the DVC target provides inputs for checking older C20R results. Neither includes the research data, model weights, and study files needed to recreate C20G forecasts or training.
 
 ## Aggregate contract & scope
 

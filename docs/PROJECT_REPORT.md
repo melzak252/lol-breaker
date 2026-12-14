@@ -1,20 +1,23 @@
 # Project report
 
-LoL-Breaker develops player-based pre-match League of Legends series probabilities and evaluates
-whether they add information beyond bookmaker prices. Market-assisted forecasts, tournament/prop
-research and the manual betting application have separate scopes. No automatic bets are placed.
+LoL-Breaker develops pre-match League of Legends series probabilities from player histories. It also
+studies whether those probabilities add information beyond bookmaker prices. Market-assisted forecasts,
+tournament and prop research, and the manual betting application each have a separate scope. The
+application does not place bets automatically.
 
 ## Current conclusion
 
-The model has historical predictive signal, but **general bookmaker superiority and live betting
-profitability are unestablished**. Earlier-price point advantages do not establish superiority to
-later markets. Fixed market shrinkage helps point scores on one matched panel, but its primary
-improvement intervals include zero. The standalone replacement study still fails BO5/LPL guards.
-All assessed years are development-exposed; this report changes neither that status nor deployment.
+The model often picked the right winner in past matches, but we have not shown that it consistently
+beats bookmakers or makes money. Better average scores against earlier recorded prices do not show
+that it beats later prices. Combining model forecasts with market prices improved the average score
+in one matched study, but the main fixture-weighted interval included zero, so the improvement could
+be due to chance. C20R also missed our targets for best-of-five series and China's LPL. We used these
+same seasons to develop the models, so the results describe past matches rather than performance on
+new ones. Testing on genuinely future matches is still needed; this report does not change deployment.
 
-The newer [C20G research scorecard](C20G.md) summarizes a separate historical graph-based
-study and public scenario explorer. It is not reproduced by this report's older C20R v4
-saved-ledger replay, and the two studies' cohort scores are not a matched comparison.
+The newer [C20G research scorecard](C20G.md) describes a separate study and a public scenario
+explorer. The replay in this report checks older C20R results; it does not recreate C20G predictions.
+The two studies used different groups of matches, so their scores are not a direct comparison.
 
 ## Three market datasets
 
@@ -167,7 +170,7 @@ arithmetic probability-consensus function.
 Exactly three recipes are scored: C20R, other-book consensus and fixed Hybrid-50.
 `p_H = expit(0.5*logit(p_C20R) + 0.5*logit(p_consensus))`; no alpha selection or fitting.
 LL uses epsilon=0, without new clipping. Brier is `(p-y)^2`.
-Losses—not probabilities—are averaged within fixture/book, then over books and fixtures.
+Losses, not probabilities, are averaged within fixture/book, then over books and fixtures.
 
 | Recipe | Log loss | Brier | ΔLL vs consensus, nominal 95% CI |
 |---|---:|---:|---|

@@ -1,21 +1,23 @@
 # Model catalog
 
-This catalog separates the locally configured match model from historical controls and research specialists. **Local configuration is not a deployment, a prospective validation or a financial certification.** For methods and evidence, start with the [project report](PROJECT_REPORT.md) and [research journal](RESEARCH.md).
+This catalog separates the locally configured match model from historical comparisons and other research models. **A local setting is not deployment, prospective validation or financial certification.** For methods and evidence, start with the [project report](PROJECT_REPORT.md) and [research journal](RESEARCH.md).
+
+BO1, BO3 and BO5 mean best-of-one, best-of-three and best-of-five. Log loss (LL), Brier score and negative log likelihood (NLL) measure prediction error; lower is better. CAL is the calibration period used to adjust model probabilities.
 
 ## Main model and local policy
 
 | Name | Identity and role | Scope |
 |---|---|---|
 | **C20R** | Documentation name for the three-seed fresh20 player-history ensemble with regional input adjustment. | Local runtime name `Causal-C0`; serving version `c0-native-fresh20-2026-10-21-v1-regional-v1`. Predicts the whole BO1/3/5 series without market odds. |
-| **C20G** | Later sports research reference combining C20R with historical graph signals. | Not the local app model or part of the v4 replay; historical development only. See the [C20G scorecard](C20G.md). |
-| **Hybrid-50** | Combines the C20R sports prediction with an admitted market consensus once, with equal weights in logit space. | Separate market-assisted identity `Hybrid-Operational-Market`; focal-book qualification requires at least two other distinct fresh bookmakers. No profitability claim. |
+| **C20G** | Later sports research model combining C20R with signals from past competition connections. | Not the local app model or part of the v4 replay; historical development only. See the [C20G scorecard](C20G.md). |
+| **Hybrid-50** | Combines the C20R prediction once with an eligible market consensus, using equal weights in logit space. | Separate market-assisted identity `Hybrid-Operational-Market`; evaluating an offer requires at least two other distinct fresh bookmakers. No profitability claim. |
 | **C0** | Historical native 17-token match-winner model. | Reference in the factorial study; not the current fresh20+regional default. |
 
 C20R is a **display name**, not a new runtime selector or artifact ID. The [serving configuration](../conf/base/c0_serving.json) and [registry](../betting_app/core/models/registry.py) specify the local contract. Fresh20 uses 19 history input slots plus one model token; regional state is reconstructed from prior released history. The separate historical cached regional normalizer is not the same as that input path. See the [application guide](../betting_app/README.md) for input, roster and policy boundaries.
 
 ### Historical match-quality comparison
 
-The [factorial audit](../reports/c0_regional_factorial_audit_20261022.md) compares four saved configurations without new fits. On 3,083 common supported 2026 series, C20R scored log loss **0.533023** and Brier **0.180030**, versus historical C0 **0.536947** and **0.181576**. Twenty of the 3,103 requested rows lack regional support. The combined paired comparison favors C20R on the study's reported intervals, but BO5 and LPL replacement guards failed. The decision was **NOT_ADOPTED_GUARDS_FAILED**; the exposed development cohort is not a prospective holdout. The later local configuration change does not alter that study decision.
+The [factorial audit](../reports/c0_regional_factorial_audit_20261022.md) compares four saved configurations without retraining them. On the same 3,083 supported 2026 series, C20R scored log loss **0.533023** and Brier **0.180030**, versus historical C0 **0.536947** and **0.181576**. Twenty of the 3,103 requested rows lacked regional support. The combined comparison favored C20R on the study's reported intervals, but BO5 and LPL replacement checks failed. The decision was **NOT_ADOPTED_GUARDS_FAILED**. The historical data had already been used during development, and the later local setting does not change that decision.
 
 ## Reference models
 

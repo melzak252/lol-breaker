@@ -1,15 +1,15 @@
 # Research reports
 
-Start with the current public project and its evidence boundaries:
+Start here to learn how the model works, what the studies found, and what you can try:
 
 | Question | Reference |
 |---|---|
 | What is C20G and what did the historical study find? | [C20G research overview](../docs/C20G.md) |
 | How does the model work? | [C20G architecture](../docs/PROJECT_ARCHITECTURE.md#how-c20g-works) |
-| Can I explore the project? | [Public Scorebook demo](https://huggingface.co/spaces/Melzak/lol-breaker) — precomputed scenarios, not live inference |
+| Can I explore the project? | [Public Scorebook demo](https://huggingface.co/spaces/Melzak/lol-breaker) shows precomputed probabilities for historical LCK lineups and hypothetical player swaps, not live predictions. |
 | What can I reproduce? | [Reproduction guide](../docs/REPRODUCING.md) and [older C20R public replay](../docs/PROJECT_REPORT.md) |
 
-C20G is a historical research reference, not an adopted or prospectively certified model. Its development-exposed results do not establish a live betting edge. The earlier C20R replay covers saved aggregates, not C20G model generation. The [model catalog](../docs/MODEL_CATALOG.md) and [research journal](../docs/RESEARCH.md) retain further context.
+C20G is the latest research model. It has not been adopted or tested on genuinely future matches, and its past results do not establish a live betting edge. The older C20R replay checks published results; it does not recreate C20G predictions. For more detail, see the [model catalog](../docs/MODEL_CATALOG.md) and [research journal](../docs/RESEARCH.md).
 
 ## Historical study catalog
 
