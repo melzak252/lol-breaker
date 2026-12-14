@@ -2,7 +2,6 @@ import hashlib
 import json
 import math
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -315,12 +314,21 @@ def test_ui_does_not_resurface_older_prediction_when_newest_clock_is_unknown():
 def test_audit_current_mechanics_reports_evidence_and_numeric_proofs():
     from src.analysis.c0_edge_mechanics_audit import audit_current_mechanics
 
-    repo_root = Path(__file__).resolve().parents[2]
-    protocol_path = (
-        repo_root
-        / "data/05_model_input/c0_edge_recovery/c0_edge_recovery_20261022_01/protocol.json"
-    )
-    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    protocol = {
+        "run_id": "synthetic-mechanics-audit",
+        "schema": "synthetic-test-protocol",
+        "inputs": {"timing_root": "synthetic/timing"},
+        "output_root": "synthetic/output",
+        "alpha_semantics": "sports_weight",
+        "portfolio": {
+            "tax_rate": 0.12,
+            "kelly_fraction": 0.25,
+            "initial_bankroll": 10_000.0,
+            "max_stake": 150.0,
+            "min_stake": 2.0,
+            "max_portfolio_exposure": 0.25,
+        },
+    }
     report = audit_current_mechanics(protocol)
     expected_surfaces = {
         "probability_series",

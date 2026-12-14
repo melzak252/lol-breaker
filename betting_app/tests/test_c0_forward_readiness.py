@@ -131,7 +131,9 @@ def evidence_session():
     engine.dispose()
 
 
-def test_genuine_child_recording_and_exact_replay_are_unadmitted(evidence_session, tmp_path, monkeypatch):
+def test_genuine_child_recording_and_exact_replay_are_unadmitted(
+    require_native_artifacts, evidence_session, tmp_path, monkeypatch,
+):
     from uuid import uuid4
     from betting_app.services.c0_inference import C0InferenceClient
     from betting_app.services import c0_shadow_readiness as service

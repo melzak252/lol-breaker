@@ -115,7 +115,7 @@ CREATE INDEX IF NOT EXISTS idx_team_aliases_lookup ON team_aliases(normalized_na
 CREATE TABLE IF NOT EXISTS model_artifacts (
     id                SERIAL PRIMARY KEY,
     model_name        VARCHAR(200) NOT NULL,
-    model_version     VARCHAR(50) NOT NULL,
+    model_version     TEXT NOT NULL,
     artifact_path     VARCHAR(500),
     feature_schema_json TEXT, model_params_json TEXT,
     training_cutoff_at VARCHAR(50), metrics_json TEXT,
@@ -364,7 +364,7 @@ CREATE TABLE IF NOT EXISTS entity_ratings (
     normalized_entity_name VARCHAR(200) NOT NULL,
     team_name VARCHAR(200), role VARCHAR(20),
     rating_system         VARCHAR(20) NOT NULL,
-    rating_value REAL, rd REAL, sigma REAL,
+    rating_value DOUBLE PRECISION, rd DOUBLE PRECISION, sigma DOUBLE PRECISION,
     games_played INTEGER DEFAULT 0,
     last_match_at VARCHAR(50), state_json TEXT
 );
@@ -390,7 +390,7 @@ CREATE TABLE IF NOT EXISTS canonical_predictions (
     canonical_match_id    INTEGER NOT NULL REFERENCES canonical_matches(id),
     model_artifact_id     INTEGER REFERENCES model_artifacts(id),
     model_name            VARCHAR(200) NOT NULL,
-    model_version         VARCHAR(50) NOT NULL,
+    model_version         TEXT NOT NULL,
     predicted_at          TIMESTAMPTZ DEFAULT NOW(),
     prob_a DOUBLE PRECISION, prob_b DOUBLE PRECISION,
     features_version VARCHAR(100), ratings_version VARCHAR(100),
