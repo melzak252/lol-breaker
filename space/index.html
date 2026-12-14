@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore precomputed historical C20G match and tournament scenarios"
+    />
+    <title>LoL-Breaker | Scorebook</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="math.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top"
+        ><span class="brand-mark" aria-hidden="true">L<span>/</span>B</span>
+        LoL-Breaker <span class="brand-sub">Scorebook</span></a
+      >
+      <nav aria-label="Page sections">
+        <a href="#match">Matchup</a><a href="#bracket">Bracket</a
+        ><a href="#calibration">Evidence</a
+        ><a
+          class="repo-link"
+          href="https://github.com/melzak252/lol-breaker"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Project ↗</a
+        >
+      </nav>
+    </header>
+    <main id="top">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">
+            Historical scenario explorer <span> / </span> C20G
+          </p>
+          <h1>League of Legends forecasts</h1>
+          <p class="intro-copy">
+            Swap a player or change the series length to see how the win
+            probability changes.
+          </p>
+        </div>
+        <div class="edition">
+          <span>League of Legends</span><strong>2026</strong>
+          <small>Historical research</small>
+        </div>
+      </div>
+      <div id="status" class="notice" role="status">
+        Loading the reviewed scenario export…
+      </div>
+      <div id="experience" hidden>
+        <section
+          id="match"
+          class="panel match-panel"
+          aria-labelledby="match-title"
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 / Matchup</p>
+              <h2 id="match-title">Set the teams</h2>
+            </div>
+            <p>Four aliases · six lineup choices each</p>
+          </div>
+          <div class="match-controls">
+            <label>Left team<select id="team-a"></select></label>
+            <div class="versus" aria-hidden="true">VS</div>
+            <label>Right team<select id="team-b"></select></label>
+            <fieldset class="format">
+              <legend>Series format</legend>
+              <label
+                ><input type="radio" name="bo" value="1" /><span
+                  >BO1</span
+                ></label
+              ><label
+                ><input type="radio" name="bo" value="3" checked /><span
+                  >BO3</span
+                ></label
+              ><label
+                ><input type="radio" name="bo" value="5" /><span
+                  >BO5</span
+                ></label
+              >
+            </fieldset>
+          </div>
+          <div class="match-result" aria-live="polite">
+            <div class="result-top">
+              <div>
+                <span class="side-label blue-label">Left side</span>
+                <h3 id="name-a"></h3>
+                <strong id="prob-a"></strong>
+              </div>
+              <div class="result-center">
+                <span>Series win probability</span
+                ><small id="result-format"></small>
+              </div>
+              <div class="right-result">
+                <span class="side-label orange-label">Right side</span>
+                <h3 id="name-b"></h3>
+                <strong id="prob-b"></strong>
+              </div>
+            </div>
+            <div class="split" role="img" id="split">
+              <span id="split-a"></span><span id="split-b"></span>
+            </div>
+            <div class="split-caption">
+              <span>Precomputed C20G output</span
+              ><span>Complementary probabilities</span>
+            </div>
+          </div>
+          <div class="lineup-heading">
+            <div>
+              <h3>Lineup cards</h3>
+              <p>
+                Choose the starting five or replace one numbered player with
+                that player's own alternate. Each player has a distinct
+                alternate; numbers are labels, not roles.
+              </p>
+            </div>
+            <span>One substitution per team</span>
+          </div>
+          <div id="lineups" class="lineups"></div>
+        </section>
+        <section
+          id="bracket"
+          class="panel bracket-panel"
+          aria-labelledby="bracket-title"
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">02 / Tournament</p>
+              <h2 id="bracket-title">Four teams. One champion.</h2>
+            </div>
+            <p>Exact enumeration · fixed semifinals</p>
+          </div>
+          <p class="section-copy">
+            Change the seeding to rearrange the semifinals. Every team uses its
+            selected lineup and the series format above.
+          </p>
+          <div class="bracket-layout">
+            <div>
+              <div class="seed-grid" id="seeds"></div>
+              <p class="fine-print">
+                Seeds 1 vs 2 and 3 vs 4; winners meet in the final. No
+                reseeding. Match outcomes are assumed independent conditional on
+                the selected scenarios.
+              </p>
+            </div>
+            <div class="champions">
+              <div class="champion-title">
+                <h3>Champion probabilities</h3>
+                <span>All possible paths</span>
+              </div>
+              <div id="champion-list" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+        <section
+          id="calibration"
+          class="panel evidence-panel"
+          aria-labelledby="calibration-title"
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">03 / Research evidence</p>
+              <h2 id="calibration-title">Probability, in perspective</h2>
+            </div>
+            <p>Historical cohort · not the scenario menu</p>
+          </div>
+          <div class="evidence-layout">
+            <div>
+              <p class="section-copy">
+                Calibration compares the model’s average favorite confidence
+                with how often favorites actually won. Select a bin to inspect
+                its sample size and values. Bars run from 0% to 100%.
+              </p>
+              <div class="legend">
+                <span><i class="legend-model"></i> Mean predicted</span
+                ><span><i class="legend-observed"></i> Observed wins</span>
+              </div>
+              <div
+                id="chart"
+                class="chart"
+                aria-label="Historical calibration bins"
+              ></div>
+              <p class="chart-axis">Favorite forecast probability</p>
+            </div>
+            <div class="bin-detail">
+              <p class="eyebrow">Selected bin</p>
+              <h3 id="bin-range"></h3>
+              <div id="bin-details" aria-live="polite"></div>
+              <p id="cohort"></p>
+              <p id="score"></p>
+              <p id="source"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="about">
+        <details>
+          <summary>How it works <span>+</span></summary>
+          <div class="about-grid">
+            <div>
+              <h3>From history to forecast</h3>
+              <p>
+                C20G builds on player histories with 16 recent maps, three
+                longer-term summaries (90, 180 and 365 days), and one learned
+                token, plus rating and MLP experts and competition-region
+                context. SpringRank, Bradley–Terry, PageRank and SyncRank supply
+                graph signals. An expanding monthly connector combines sports
+                signals without odds. Organization is excluded for these
+                hypothetical rosters.
+              </p>
+            </div>
+            <div>
+              <h3>Scenarios, not live inference</h3>
+              <p>
+                The menu uses a finite, precomputed historical export at a fixed
+                cutoff. Team names and numbered players are aliases for
+                hypothetical lineups, not verified historical rosters or player
+                roles. Each matrix contains series win probabilities for pairs
+                of lineups and best-of formats.
+              </p>
+            </div>
+            <div>
+              <h3>From matchup to champion</h3>
+              <p>
+                The bracket combines every possible semifinal and final path
+                exactly, assuming independent match outcomes and no reseeding.
+                It does not simulate shared team uncertainty. Calibration
+                describes the historical evaluation cohort, not the four-team
+                menu.
+              </p>
+            </div>
+            <div>
+              <h3>Historical scorecard</h3>
+              <p>
+                On 2,722 regional-supported series from February through 8
+                September 2026, C20G recorded log loss 0.530957, Brier 0.178653,
+                ECE-10 2.06%, and accuracy 73.00%. The favorite-win chart does
+                not reproduce the published ECE-10.
+              </p>
+            </div>
+            <div>
+              <h3>What the evidence cannot show</h3>
+              <p>
+                This is development-exposed historical research, not
+                authenticated issued forecasts or prospective verification.
+                Point scores do not prove a ranking; the study failed its joint
+                success and subgroup guards. It does not establish a betting
+                edge or live readiness.
+              </p>
+            </div>
+          </div>
+        </details>
+        <div class="footer-links">
+          <span>Research & education · Not financial advice</span>
+          <div>
+            <a
+              href="https://github.com/melzak252/lol-breaker"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Project ↗</a
+            ><a
+              href="https://huggingface.co/datasets/Melzak/lol-breaker-replay"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Older v4 replay (C20R) ↗</a
+            ><a
+              href="https://github.com/melzak252/lol-breaker/tree/dev/reports"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Research reports ↗</a
+            >
+          </div>
+        </div>
+        <p class="disclaimer">LoL-Breaker is not endorsed by Riot Games.</p>
+      </section>
+    </main>
+  </body>
+</html>

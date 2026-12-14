@@ -151,7 +151,9 @@ def test_fitted_probability_complements_side_swap_and_survives_reload(tmp_path, 
     model.fit(batch, y, np.ones(len(y)))
     swapped = {**batch, "players": batch["players"][:, ::-1], "teams": batch["teams"][:, ::-1], "baseline_series": 1 - batch["baseline_series"]}
     probabilities = model.predict_proba(batch)
-    np.testing.assert_allclose(probabilities + model.predict_proba(swapped), 1.0, atol=1e-12, rtol=0)
+    # Neural logits are computed in float32 even though the sigmoid returns float64.
+    swap_atol = np.finfo(np.float32).eps if kind == "neural" else 1e-12
+    np.testing.assert_allclose(probabilities + model.predict_proba(swapped), 1.0, atol=swap_atol, rtol=0)
     artifact = tmp_path / "model.joblib"
     joblib.dump(model, artifact)
     np.testing.assert_allclose(joblib.load(artifact).predict_proba(batch), probabilities, atol=1e-12)

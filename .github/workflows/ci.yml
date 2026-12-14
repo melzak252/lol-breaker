@@ -100,3 +100,8 @@ jobs:
           PY
       - name: Run synthetic portfolio regression
         run: python -m pytest -q tests/test_portfolio_scenario_demo.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run static Space regression
+        run: node tests/portfolio_space.test.cjs

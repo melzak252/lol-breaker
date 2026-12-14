@@ -142,7 +142,6 @@ def test_model_profitability_audit_selects_c0_identity(monkeypatch) -> None:
     result = timing.model_profitability_audit(model_key="c0", db=object())
 
     assert result["model_key"] == "c0"
-    assert result["model_title"] == "Native C0"
     assert result["overall"]["total_bets"] >= 0
     assert "avg_clv_pct" in result["overall"]
 

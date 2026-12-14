@@ -450,8 +450,8 @@ stages:
       size: 2489
     - path: betting_app/models/prediction.py
       hash: md5
-      md5: 6ab8f93fe4f0f103817e7c9c7cac4e80
-      size: 20939
+      md5: eb27cebb4e0ed517e7d3e4b2ef1261b3
+      size: 20927
     - path: betting_app/scrapers/lineup_scraper.py
       hash: md5
       md5: ef2dbb912dda34441643fadfd5f67bd3

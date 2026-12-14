@@ -1,34 +1,25 @@
-# Master Research Reports Index & Evidence Navigation
+# Research reports
 
-This directory contains the primary research reports, statistical audits, econometric backtests, and architectural specifications produced across the **LoL-Breaker** project.
+Start with the current public project and its evidence boundaries:
 
-> **Research Governance Rules:**
-> 1. **Do Not Delete or Overwrite Historical Reports:** Negative findings and rejected hypotheses must be preserved in place to prevent ungrounded experiment repetition.
-> 2. **Current vs. Historical Status:** Refer to [`docs/MODEL_CATALOG.md`](../docs/MODEL_CATALOG.md) and [`docs/RESEARCH.md`](../docs/RESEARCH.md) for the active production and benchmark baselines. A dated report remains an immutable record of what was tested at that time.
+| Question | Reference |
+|---|---|
+| What is C20G and what did the historical study find? | [C20G research overview](../docs/C20G.md) |
+| How does the model work? | [C20G architecture](../docs/PROJECT_ARCHITECTURE.md#how-c20g-works) |
+| Can I explore the project? | [Public Scorebook demo](https://huggingface.co/spaces/Melzak/lol-breaker) — precomputed scenarios, not live inference |
+| What can I reproduce? | [Reproduction guide](../docs/REPRODUCING.md) and [older C20R public replay](../docs/PROJECT_REPORT.md) |
 
----
+C20G is a historical research reference, not an adopted or prospectively certified model. Its development-exposed results do not establish a live betting edge. The earlier C20R replay covers saved aggregates, not C20G model generation. The [model catalog](../docs/MODEL_CATALOG.md) and [research journal](../docs/RESEARCH.md) retain further context.
 
-## 1. Quick Navigation Matrix (Key Reference Documents)
+## Historical study catalog
 
-| Category / Milestone | Primary Document | Model Evaluated | Date | Key Scientific Verdict |
-|---|---|:---:|:---:|---|
-| ⚖️ **Long-Term Trust & Noise Decay** | [`long_term_betting_trust_and_optimizers_curse_audit_20261014.md`](long_term_betting_trust_and_optimizers_curse_audit_20261014.md) | **C0 + Hybrid + Guards (All 3 Sources)** | 2026-10-14 | **Net CLV = +4.83% ($p=0.0042$, $104.5\times$ lower var than Yield)**; $N=1,396$ bets (12% tax) or $N=478$ (0% tax) for 95% profit certainty. |
-| 🏆 **Optimal Betting Strategy** | [`optimal_synergy_c0_thesis_simulation_20261012.md`](optimal_synergy_c0_thesis_simulation_20261012.md) | **C0 Shrunk Hybrid + Thesis Guard** | 2026-10-12 | **+23.79% Yield / +17.12% ROI** (+4.83% Net CLV). Vetoes 88.9% of losing longshots. |
-| 📊 **Multi-Year Market Backtest** | [`oddsportal_open_close_simulation_20261012.md`](oddsportal_open_close_simulation_20261012.md) | **Shrunk Hybrid (11.6k matches)** | 2026-10-12 | **+10.15% Yield / +42.5% CAGR** over 5 seasons (0% tax); **+9.65% Yield** under 12% tax. |
-| 🔍 **Production Scrape Census** | [`monthly_refit_c0_production_odds_since_may_20261011.md`](monthly_refit_c0_production_odds_since_may_20261011.md) | **Monthly Walk-Forward C0** | 2026-10-11 | Audited 234,435 quotes across 1,600 matches. C0 refit monthly with zero spoilers. |
-| 🧠 **Optimizer's Curse Solution** | [`how_professional_syndicates_lift_optimizers_curse_20261011.md`](how_professional_syndicates_lift_optimizers_curse_20261011.md) | **Benter / Smith & Winkler** | 2026-10-11 | Mathematical proof of how Bayesian shrinkage and Guard B lift the Optimizer's Curse. |
-| 🎯 **In-Game Prop Distributions** | [`eda_prop_markets_idea018.md`](eda_prop_markets_idea018.md) | **Negative Binomial / LogNormal** | 2026-09-05 | Proved overdispersion ($\sigma^2/\mu = 3.02$) in kills. $r = +0.40$ with team pace. |
-| 🏆 **Tournament Simulation** | [`reliable_tournament_simulation_research_20261006.md`](reliable_tournament_simulation_research_20261006.md) | **Exact Knockout DP + Swiss MC** | 2026-10-06 | Multi-phase bracket propagation; rejected native tournament copula. |
-
----
-
-## 2. Thematic Catalog of Research Reports
+The dated reports below preserve findings and rejected hypotheses as records of their time. Read them alongside later audits; earlier financial, yield, CAGR, CLV, and model-promotion claims were superseded and do not establish profitability. In particular, see the [edge-recovery audit](c0_edge_recovery_audit_20261022.md) and [production probability audit](production_probability_audit_20261023.md). No historical report should be treated as evidence of actual execution or guaranteed profit.
 
 ### Group A: Match Prediction & Neural Architecture Studies
 
 These reports investigate feature representations, neural transformers, capacity trade-offs, and multi-model consensus:
 
-- [`optimal_synergy_c0_thesis_simulation_20261012.md`](optimal_synergy_c0_thesis_simulation_20261012.md): **Dual-Paradigm Synergy:** Combining C0 (micro-player attention) with the Thesis Model (macro W20 ElasticNet) to filter unmodeled noise and optimize betting return.
+- [`optimal_synergy_c0_thesis_simulation_20261012.md`](optimal_synergy_c0_thesis_simulation_20261012.md): Historical C0 and thesis-model combination study; its financial claims are superseded.
 - [`monthly_refit_c0_production_odds_since_may_20261011.md`](monthly_refit_c0_production_odds_since_may_20261011.md): **Spoiler-Less Monthly C0 Refits:** Out-of-time evaluation across 645 matched canonical series from May to September 2026.
 - [`model_bookmaker_competitiveness_execution_20261009.md`](model_bookmaker_competitiveness_execution_20261009.md): **Model vs. Bookmaker Competitiveness:** Statistical testing of native C0 vs Polish consensus.
 - [`model_competitiveness_tests_research_20261009.md`](model_competitiveness_tests_research_20261009.md): Pre-experimental protocol for non-inferiority testing against market closing lines.
@@ -40,7 +31,7 @@ These reports investigate feature representations, neural transformers, capacity
 - [`noisy_data_reliability_research_20260929.md`](noisy_data_reliability_research_20260929.md): Evaluating noise robustness, missing player statistics, and LPL coverage anomalies.
 - [`ground_up_lol_prediction_20260927.md`](ground_up_lol_prediction_20260927.md): **Ground-Up Rebuild:** Evaluating 18 from-scratch model recipes against A0 baseline.
 - [`a1_architecture_and_benchmark_report.md`](a1_architecture_and_benchmark_report.md): Audit and retirement of consolidated A1; formal reinstatement of Causal A0 as baseline.
-- [`production_readiness_and_market_benchmark_report_2026.md`](production_readiness_and_market_benchmark_report_2026.md): Master production readiness audit and live server inspection.
+- [`production_readiness_and_market_benchmark_report_2026.md`](production_readiness_and_market_benchmark_report_2026.md): Earlier readiness and market benchmark audit.
 
 ---
 
@@ -48,7 +39,8 @@ These reports investigate feature representations, neural transformers, capacity
 
 These reports analyze market efficiency, Shin devigging, closing line value (CLV), Kelly capital allocation, and structural taxation:
 
-- [`long_term_betting_trust_and_optimizers_curse_audit_20261014.md`](long_term_betting_trust_and_optimizers_curse_audit_20261014.md): **Multi-Source Trustworthiness & Time-to-Profit Audit:** Cross-source comparison (OddsPortal, OddsPapi/Pinnacle, Production), decomposition of True Profit ($\text{Net CLV}$) vs. Optimizer's Curse vs. Match Outcome Noise, and $N_{\min}$ convergence tables.
+- [`long_term_betting_trust_and_optimizers_curse_audit_20261014.md`](long_term_betting_trust_and_optimizers_curse_audit_20261014.md): Historical cross-source and optimizer's curse study; its profit and CLV claims are superseded.
+- [`oddsportal_open_close_simulation_20261012.md`](oddsportal_open_close_simulation_20261012.md): Earlier multi-year market backtest; its financial claims are superseded.
 - [`how_professional_syndicates_lift_optimizers_curse_20261011.md`](how_professional_syndicates_lift_optimizers_curse_20261011.md): Theoretical synthesis of Smith & Winkler (2006) and Benter (1994) multi-stage market fusion.
 - [`professional_betting_syndicates_and_bot_architecture_20261011.md`](professional_betting_syndicates_and_bot_architecture_20261011.md): Architectural blueprint for quantitative execution, scraper latency, and limit management.
 - [`optimizers_curse_literature_and_sports_solutions_20261011.md`](optimizers_curse_literature_and_sports_solutions_20261011.md): Academic literature review of postdecision surprise in decision analysis and sports betting.
@@ -88,7 +80,7 @@ These reports develop and audit bracket simulation algorithms:
 
 The following subdirectories contain preserved historical artifacts and intermediate outputs:
 
-- [`reports/archive/legacy_json_dumps/`](archive/legacy_json_dumps/): Consolidated historical JSON dumps from older experiment phases (e.g., `exp054`–`exp058`, neural player delta backtests, pandaskill tests).
+- `reports/archive/legacy_json_dumps/`: Historical JSON dump location; not included in this public checkout.
 - `exp039_*`: Historical backtests and sweeps for the EXP-039 baseline model.
 - `exp081_*`: Historical artifacts for the legacy EXP-081 Siamese network.
 - `exp063_`–`exp066_`: Context-aware player encoder and bootstrap comparison artifacts.

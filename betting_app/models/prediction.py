@@ -30,7 +30,7 @@ class ModelArtifact(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     model_name: Mapped[str] = mapped_column(String(200), nullable=False)
-    model_version: Mapped[str] = mapped_column(String(50), nullable=False)
+    model_version: Mapped[str] = mapped_column(Text, nullable=False)
     artifact_path: Mapped[str | None] = mapped_column(String(500))
     feature_schema_json: Mapped[str | None] = mapped_column(Text)
     model_params_json: Mapped[str | None] = mapped_column(Text)
@@ -181,7 +181,7 @@ class CanonicalPrediction(Base):
     canonical_match_id: Mapped[int] = mapped_column(ForeignKey("canonical_matches.id"), nullable=False, index=True)
     model_artifact_id: Mapped[int | None] = mapped_column(ForeignKey("model_artifacts.id"))
     model_name: Mapped[str] = mapped_column(String(200), nullable=False)
-    model_version: Mapped[str] = mapped_column(String(50), nullable=False)
+    model_version: Mapped[str] = mapped_column(Text, nullable=False)
     predicted_at: Mapped[str | None] = mapped_column(String(50))
     prob_a: Mapped[float | None] = mapped_column(Float)
     prob_b: Mapped[float | None] = mapped_column(Float)

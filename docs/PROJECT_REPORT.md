@@ -12,6 +12,10 @@ later markets. Fixed market shrinkage helps point scores on one matched panel, b
 improvement intervals include zero. The standalone replacement study still fails BO5/LPL guards.
 All assessed years are development-exposed; this report changes neither that status nor deployment.
 
+The newer [C20G research scorecard](C20G.md) summarizes a separate historical graph-based
+study and public scenario explorer. It is not reproduced by this report's older C20R v4
+saved-ledger replay, and the two studies' cohort scores are not a matched comparison.
+
 ## Three market datasets
 
 | Source | Retained source | Model-comparison fixtures | Role |

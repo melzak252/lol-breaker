@@ -7,6 +7,7 @@ This catalog separates the locally configured match model from historical contro
 | Name | Identity and role | Scope |
 |---|---|---|
 | **C20R** | Documentation name for the three-seed fresh20 player-history ensemble with regional input adjustment. | Local runtime name `Causal-C0`; serving version `c0-native-fresh20-2026-10-21-v1-regional-v1`. Predicts the whole BO1/3/5 series without market odds. |
+| **C20G** | Later sports research reference combining C20R with historical graph signals. | Not the local app model or part of the v4 replay; historical development only. See the [C20G scorecard](C20G.md). |
 | **Hybrid-50** | Combines the C20R sports prediction with an admitted market consensus once, with equal weights in logit space. | Separate market-assisted identity `Hybrid-Operational-Market`; focal-book qualification requires at least two other distinct fresh bookmakers. No profitability claim. |
 | **C0** | Historical native 17-token match-winner model. | Reference in the factorial study; not the current fresh20+regional default. |
 
