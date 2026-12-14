@@ -52,6 +52,10 @@ docs/*
 !docs/README.md
 !docs/PROJECT_REPORT.md
 !docs/REPRODUCING.md
+!docs/C20G.md
+!docs/assets/
+docs/assets/*
+!docs/assets/forecast-demo.png
 !docs/results/
 docs/results/*
 !docs/results/project_summary.json

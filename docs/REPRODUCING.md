@@ -1,4 +1,27 @@
-# Reproducing the published project aggregates
+# Reproduction guide
+
+Choose the route that matches what you want to inspect:
+
+1. [Public Scorebook Space](https://huggingface.co/spaces/Melzak/lol-breaker): interactive C20G-based **precomputed** examples; no live inference or prediction API.
+2. [Synthetic scenario](#clean-clone-synthetic-scenario): local, deterministic application mechanics without research artifacts.
+3. [Public DVC replay](#dvc-versioned-replay): anonymously restore 37 inputs and reproduce the older C20R saved-ledger aggregates in [PROJECT_REPORT.md](PROJECT_REPORT.md). This is not a C20G inference replay.
+4. [C20G research prerequisites](#c20g-research-prerequisites): model generation and historical research require additional artifacts not provided by the public replay.
+
+## Static Scorebook locally
+
+The [Space](../space/README.md) contains 648 precomputed matchup/lineup/format scenarios and browser-side bracket calculations; the fictional inputs are not the historical evaluation cohort. It needs no model weights or prediction service. From the repository root:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory space
+```
+
+Open `http://127.0.0.1:8000/`. With Node.js 22 installed, run the focused numerical cases separately:
+
+```bash
+node tests/portfolio_space.test.cjs
+```
+
+These are interface and calculation examples, not live forecasts, model reproduction or evidence of an edge. See [C20G](C20G.md) and [architecture](PROJECT_ARCHITECTURE.md#how-c20g-works) for the research model.
 
 ## Clean-clone synthetic scenario
 
@@ -26,16 +49,19 @@ The `demo` extra installs CPU-only NumPy, pandas, and scikit-learn constraints; 
 
 ## DVC-versioned replay
 
-The current saved-ledger replay has a dedicated DVC target. Run only this stage; plain `dvc repro` also traverses the historical simulation pipeline:
+From a clean checkout with Python 3.12, create a dedicated environment, pull only the named target and run the canonical replay into a new destination:
 
 ```bash
 set -e
-python -m pip install -e '.[replay]'
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[replay]'
 .venv/bin/dvc pull --with-deps project_results_replay_v4
-DVC_NO_ANALYTICS=1 DVC_CHECK_UPDATE=false .venv/bin/dvc repro --force project_results_replay_v4
+.venv/bin/python scripts/reproduce_project_results.py --output-dir "$(mktemp -d)/result"
 ```
 
-It writes to `data/08_reporting/project_results_replay_v4_dvc_20261116`, an exclusive DVC-owned output directory. Standard DVC stage reruns remove only that declared output before invoking the existing runner, which still refuses any occupied `--output-dir`.
+The script writes its summary and receipt into the new `result` directory. No environment activation is required. Plain `dvc repro` traverses the historical simulation pipeline; it is not needed for this route.
+
+To explicitly reproduce the DVC stage itself, rather than invoke the script directly, use `DVC_NO_ANALYTICS=1 DVC_CHECK_UPDATE=false .venv/bin/dvc repro --force project_results_replay_v4`. DVC removes and recreates its declared output, `data/08_reporting/project_results_replay_v4_dvc_20261116`; use this option only when that directory contains no results you need to preserve.
 
 The 37 input `.dvc` pointers, stage, lock, and code are versioned together. The default read-only HTTP remote serves the DVC objects from the public `Melzak/lol-breaker-replay` Hugging Face dataset, pinned to an immutable commit. Readers need no account or token. Upload credentials remain local and are never committed. The GitHub Release remains a backup; the named legacy Drive remote is not used.
 
@@ -43,9 +69,11 @@ This stage covers saved-ledger aggregate replay only; it does not version the co
 
 ### DVC verification performed
 
-An isolated workspace restored all 37 inputs (56,803,982 bytes) from local DVC cache, then ran the stage and a forced DVC-owned rerun; both summaries matched `docs/results/project_summary.json` byte-for-byte (SHA-256 `cdd7d8f420d04f07445dcf5d11f31841628924271083a5bc47ae4fc9407090c3`). This proves only the local cache/replay path—not remote object coverage, GitHub-clone restoration, or model-weight/inference availability. The earlier 115-test suite was not rerun.
+An isolated anonymous restore of all 37 public replay inputs followed by the replay matched [`project_summary.json`](results/project_summary.json) byte-for-byte (SHA-256 `cdd7d8f420d04f07445dcf5d11f31841628924271083a5bc47ae4fc9407090c3`). This verifies the saved-aggregate replay, not C20G model generation, neural training or source-clock authenticity.
 
-**Published-clone verification:** GitHub `dev` revision `75f090c389340d37898dbb69563052ff84da0ff2` was cloned into a new temporary directory and installed into a fresh Python 3.12 environment. With no DVC cache and no Google Drive plugin, an anonymous `curl` download of the release ZIP passed its pinned SHA-256; named-stage checkout restored all 37 inputs. An independently executed CLI replay matched the checked summary byte-for-byte with the SHA-256 above, and the synthetic demo passed. No original checkout data/cache or Google login was used. This verifies saved-results reproduction, not full model training or the database-backed application. GitHub Actions jobs were not started because the account reports a billing lock.
+## C20G research prerequisites
+
+The [C20G overview](C20G.md) describes the historical graph study and its limitations. The public Space contains precomputed scenarios, while the DVC target supplies the older C20R aggregate inputs. The research inputs, model weights and study artifacts needed to regenerate C20G forecasts are not supplied by that target; do not treat either route as a complete training or inference reproduction.
 
 ## Aggregate contract & scope
 
@@ -64,7 +92,7 @@ Install `.[replay]` for the recorded numerical stack: `numpy==2.4.4`, `pandas==3
 
 ## Required artifacts and evidence checking
 
-The 37 consumed `data/` files remain Git-ignored payloads with individual DVC pointers. The replay receipt records SHA-256 values for the 52 paths in `PATHS`. The named-stage pull restores only this replay and its dependencies, not all historical datasets. A complete online reproduction requires an anonymous pull into an empty cache followed by an independently executed replay matching the checked summary.
+The 37 consumed `data/` files remain Git-ignored payloads with individual DVC pointers. The replay receipt records SHA-256 values for the 52 paths in `PATHS`. The named-stage pull restores only this replay and its dependencies, not all historical datasets. The anonymous empty-cache restore and replay described above matched the checked summary.
 
 | Domain | Key | Repository-relative required path |
 |---|---|---|
@@ -131,18 +159,4 @@ All domains use **5,000** monthly-block draws retaining zero-action months; rati
 
 ## Verification performed
 
-Ran offline with unreachable `DATABASE_URL` / `TEST_DATABASE_URL`:
-
-```bash
-TEST_DATABASE_URL=postgresql://task:task@127.0.0.1:9/task_test \
-DATABASE_URL=postgresql://task:task@127.0.0.1:9/task_test \
-.venv/bin/python -m pytest -q \
-  betting_app/tests/test_reproduce_project_results.py \
-  betting_app/tests/test_production_saved_evidence.py \
-  betting_app/tests/test_saved_market_comparisons.py \
-  betting_app/tests/test_latest_recorded_closes.py \
-  betting_app/tests/test_long_term_market_evaluation.py \
-  betting_app/tests/test_production_market_benchmark.py
-```
-
-Result: **115 passed** (1 existing Starlette/httpx warning). CLI replay at `/tmp/c20r-readme-evidence-replay-3` is byte-identical to [project_summary.json](results/project_summary.json) (SHA-256 `cdd7d8f420d04f07445dcf5d11f31841628924271083a5bc47ae4fc9407090c3`), matching 28 OddsPortal, 90 Pinnacle, 528 Polish-panel, and 12 Glicko references (max diff `1.11e-16`) and all 3,188 retained v3 numeric fields. See [PROJECT_REPORT.md](PROJECT_REPORT.md) for full results.
+An earlier focused offline replay test run reported **115 passed** with one existing warning. The replay matched [project_summary.json](results/project_summary.json); see [PROJECT_REPORT.md](PROJECT_REPORT.md) for the result scope. This historical test result does not certify training, inference, or live performance.
