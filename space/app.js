@@ -24,9 +24,7 @@ function teamOptions(select, selected) {
     );
   select.value = String(selected);
 }
-function lineupName(index) {
-  return index === 0 ? "Starting five" : `Player ${index}'s alternate`;
-}
+const roles = ["Top", "Jungle", "Mid", "Bot", "Support"];
 function renderMatch() {
   const [a, b] = state.teams;
   teamOptions($("team-a"), a);
@@ -60,7 +58,12 @@ function renderLineups() {
       const label = document.createElement("label");
       label.textContent = `Lineup for ${team.name}`;
       const select = document.createElement("select");
-      for (let j = 0; j <= 5; j++) select.append(option(j, lineupName(j)));
+      select.append(option(0, "Last recorded five"));
+      roles.forEach((role, j) =>
+        select.append(
+          option(j + 1, `${role}: ${team.players[j]} → ${team.alternates[j]}`),
+        ),
+      );
       select.addEventListener("change", () => {
         state.lineups[i] = Number(select.value);
         render();
@@ -70,11 +73,16 @@ function renderLineups() {
       label.className = "lineup-select";
       const players = document.createElement("div");
       players.className = "players";
-      for (let j = 1; j <= 5; j++) {
-        const player = document.createElement("span");
+      roles.forEach(() => {
+        const player = document.createElement("div");
+        const role = document.createElement("span");
+        const handle = document.createElement("strong");
+        player.append(role, handle);
         players.append(player);
-      }
-      card.append(title, label, players);
+      });
+      const guest = document.createElement("p");
+      guest.className = "guest-note";
+      card.append(title, label, players, guest);
       container.append(card);
     }
     card.querySelector(".lineup-title span").textContent =
@@ -84,14 +92,19 @@ function renderLineups() {
           ? "Right side"
           : "Bracket";
     card.querySelector("select").value = String(state.lineups[i]);
-    card.querySelectorAll(".players span").forEach((player, index) => {
-      const j = index + 1;
-      player.className = state.lineups[i] === j ? "subbed" : "";
-      player.textContent =
-        state.lineups[i] === j ? "ALT" : String(j).padStart(2, "0");
-      player.title =
-        state.lineups[i] === j ? `Player ${j}'s alternate` : `Player ${j}`;
+    card.querySelectorAll(".players > div").forEach((player, index) => {
+      const changed = state.lineups[i] === index + 1;
+      player.classList.toggle("subbed", changed);
+      player.firstElementChild.textContent = roles[index];
+      player.lastElementChild.textContent = changed
+        ? `${team.alternates[index]} (guest)`
+        : team.players[index];
     });
+    const selected = state.lineups[i] - 1;
+    card.querySelector(".guest-note").textContent =
+      selected < 0
+        ? "Recorded five before 8 Sep 2026"
+        : `Hypothetical guest: ${team.alternates[selected]} from ${team.alternateTeam}. Not a signed substitution.`;
   });
 }
 function renderBracket() {
@@ -198,10 +211,12 @@ function renderCalibration() {
     row.append(key, result);
     details.append(row);
   }
-  $("cohort").textContent = `Cohort: ${c.cohort} (n = ${c.n.toLocaleString()})`;
-  $("score").textContent = c.score;
+  $("cohort").textContent =
+    `These results cover ${c.n.toLocaleString()} supported series from February to 8 September 2026. January was used to warm up the model; 14 series without regional data were excluded.`;
+  $("score").textContent =
+    "The predicted favorite is the team the model thought was more likely to win. Bins group series by that predicted chance.";
   $("source").textContent =
-    "Retrospective historical development forecasts, not independent or prospective validation.";
+    "These are historical research results, not a test of forecasts made in advance.";
 }
 $("team-a").addEventListener("change", (event) => {
   const next = Number(event.target.value);
@@ -225,6 +240,7 @@ function validExport(value) {
   const probabilityValue = (x) =>
     typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1;
   const count = (x) => Number.isSafeInteger(x) && x > 0;
+  const nonblank = (x) => typeof x === "string" && x.trim().length > 0;
   if (
     !value ||
     value.cutoff !== "2026-09-08" ||
@@ -232,9 +248,34 @@ function validExport(value) {
     value.teams.length !== 4 ||
     !value.teams.every(
       (team) =>
-        team && typeof team.name === "string" && team.name.trim().length > 0,
+        team &&
+        nonblank(team.name) &&
+        nonblank(team.alternateTeam) &&
+        Array.isArray(team.players) &&
+        team.players.length === 5 &&
+        Array.isArray(team.alternates) &&
+        team.alternates.length === 5 &&
+        team.players.every(nonblank) &&
+        team.alternates.every(nonblank),
     ) ||
-    new Set(value.teams.map((team) => team.name.trim())).size !== 4 ||
+    new Set(value.teams.map((team) => team.name.trim().toLowerCase())).size !==
+      4 ||
+    new Set(value.teams.map((team) => team.alternateTeam.trim().toLowerCase()))
+      .size !== 4 ||
+    value.teams.some((team) =>
+      value.teams.some(
+        (other) =>
+          team.alternateTeam.trim().toLowerCase() ===
+          other.name.trim().toLowerCase(),
+      ),
+    ) ||
+    new Set(
+      value.teams.flatMap((team) =>
+        [...team.players, ...team.alternates].map((name) =>
+          name.trim().toLowerCase(),
+        ),
+      ),
+    ).size !== 40 ||
     !Array.isArray(value.matchups) ||
     value.matchups.length !== 6
   )
@@ -306,14 +347,14 @@ fetch("scenarios.json")
     render();
     renderCalibration();
     $("status").textContent =
-      "C20G · 8 Sep 2026 · Fictional lineups · Precomputed, not live";
+      "C20G · 8 Sep 2026 · Historical lineups and hypothetical guests · Not live";
     $("status").classList.add("ready");
     $("experience").hidden = false;
   })
   .catch(() => {
     $("experience").hidden = true;
     $("status").textContent =
-      "The reviewed scenario export is missing or invalid. No probabilities are shown.";
+      "We couldn’t load the matchup data. No probabilities are shown.";
     $("status").classList.remove("ready");
     $("status").classList.add("unavailable");
   });

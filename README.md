@@ -1,16 +1,24 @@
 # LoL-Breaker
 
-LoL-Breaker estimates each team's chance of winning a League of Legends series before the first pick, using player histories, ratings and a graph of past opponents—not bookmaker odds.
+**Before either team picks a champion, how likely is each team to win?**
+
+LoL-Breaker estimates each team's chance of winning a League of Legends series. It uses player histories, ratings and past opponents, not bookmaker odds.
 
 [**Explore the historical forecast**](https://huggingface.co/spaces/Melzak/lol-breaker) · [C20G results](docs/C20G.md) · [How it works](docs/PROJECT_ARCHITECTURE.md#how-c20g-works) · [Replay](#recreate-the-numbers-above)
 
 [![Historical forecasting demo showing a matchup scenario](docs/assets/forecast-demo.png)](https://huggingface.co/spaces/Melzak/lol-breaker)
 
-The interactive explorer uses **precomputed historical C20G probabilities**, not live inference. Choose four fictional lineups—Kestrel, Ember, Harbor and Quartz—with five player slots and one supported substitution per team. Compare best-of-one, best-of-three and best-of-five scenarios, a four-team bracket and historical calibration. These are not real organizations' rosters.
+**Try T1 vs. Gen.G.** Switch from best of three to best of five. Then swap a player and see how each team's chances of winning the tournament change.
+
+The demo uses each team's last recorded lineup in Korea's LCK before 8 September 2026. The lineups are real. The swaps are hypothetical. C20G calculated the forecasts in advance using player history, without factoring in which organization they play for.
 
 ## Evidence at a glance
 
-The frozen source history contains **41,915 series across 69,370 maps**. The sports-model split has 40,636 target series: 36,205 for training, 1,328 for calibration and 3,103 for historical 2026 assessment. The C20G scorecard covers **2,722 regional-supported series** from February through 8 September 2026; January is warmup, and unsupported rows are not imputed. Market studies use different cohorts.
+The local app uses C20R. C20G adds a graph showing who played against whom.
+
+C20G picked the winner in **73% of 2,722 series**, the same as C20R. So what did adding the opponent graph change?
+
+A model that gives the winner a 51% chance and one that gives it a 90% chance both get the pick right. Log loss and Brier score tell us how well those probabilities held up across all matches. Lower scores are better.
 
 | Forecast | Log loss ↓ | Brier ↓ |
 |---|---:|---:|
@@ -18,9 +26,16 @@ The frozen source history contains **41,915 series across 69,370 maps**. The spo
 | C20R | 0.531484 | 0.179002 |
 | C20G | 0.530957 | 0.178653 |
 
-C20G picked the winner **73% of the time**, the same accuracy as C20R, on those historical series. Log loss and Brier score evaluate probabilities as well as which team was favored; lower scores are better. Against its temperature-only control, the graph's corrected monthly interval crossed zero and subgroup guards failed. These repeatedly explored results do **not** prove an improvement or future performance. See [C20G evidence](docs/C20G.md) for the full scorecard and limits: its underlying graph-study ledger is not in the public Space or v4 replay. The older C20R scores below cover a different cohort.
+C20G scored slightly better here. We could not tell whether the graph helped more than simply adjusting how confident the original model was. Required checks on smaller groups failed, and these historical matches have been studied repeatedly. This is not proof of an improvement or future performance. See [C20G evidence](docs/C20G.md) for the full results and limits. The underlying graph-study records are not in the public Space or v4 replay; the older C20R scores below cover a different set of matches.
 
-C20G is a sports research reference; C20R is the separately configured local sports model, Hybrid-50 a fixed sports/market blend, and annual A0 the canonical annual baseline. No model is prospectively certified, and neither a live betting edge nor reliable ±2 percentage-point EV calibration has been established. The manual betting application does **not** place bets automatically.
+<details>
+<summary>Which matches counted?</summary>
+
+The historical dataset contains **41,915 series across 69,370 maps**. The model's 40,636 target series are split into 36,205 for training, 1,328 for calibration and 3,103 for the 2026 assessment. The table uses the same **2,722 series** from February through 8 September 2026 for each model. January is used for warmup, and matches without regional information are left out rather than filled in. Bookmaker studies use different sets of matches.
+
+</details>
+
+Hybrid-50 separately blends C20R with market prices, and annual A0 is the baseline. None has been proven to give a live betting edge or reliable expected-value estimates within ±2 percentage points. The manual betting application does **not** place bets automatically.
 
 ## Explore locally
 
@@ -30,13 +45,13 @@ From a clone, serve the static explorer with Python 3 and open `http://127.0.0.1
 python -m http.server 8000 --bind 127.0.0.1 --directory space
 ```
 
-Its [scenario guide](space/README.md) explains the precomputed data and bracket assumptions; exercise the [bracket arithmetic](space/math.js) with Node.js 22:
+The [scenario guide](space/README.md) explains the precomputed data and bracket assumptions. The [bracket calculation](space/math.js) has [tests](tests/portfolio_space.test.cjs) that run with Node.js 22:
 
 ```bash
 node tests/portfolio_space.test.cjs
 ```
 
-For the application, see the [architecture](docs/PROJECT_ARCHITECTURE.md) and [setup guide](betting_app/README.md). For historical evidence, use the [C20G scorecard](docs/C20G.md), [earlier C20R report](docs/PROJECT_REPORT.md), and [reports index](reports/README.md). The anonymous v4 replay below is a **prior C20R aggregate**, not a C20G replay.
+For the application, see the [architecture](docs/PROJECT_ARCHITECTURE.md) and [setup guide](betting_app/README.md). For historical evidence, use the [C20G scorecard](docs/C20G.md), [earlier C20R report](docs/PROJECT_REPORT.md), and [reports index](reports/README.md). The anonymous v4 replay below reproduces older C20R results, not C20G.
 
 ## Quick start: synthetic portfolio scenario
 
@@ -51,18 +66,18 @@ python -m pip install -e '.[demo]'
 python scripts/run_unified_betting_evaluation.py --demo
 ```
 
-This deterministic in-memory example needs no research artifacts, database, network, or model fitting. Its output is marked `SYNTHETIC_SCENARIO_NOT_MODEL_EVIDENCE`; it demonstrates abstentions, tax, overlapping reservations, and a portfolio trace—not sports performance or a trading edge. Study replays below require separate local research data.
+This repeatable example runs in memory without research files, a database, network access or model training. Its output is marked `SYNTHETIC_SCENARIO_NOT_MODEL_EVIDENCE`. It shows when the system declines a bet, applies tax and reserves funds for overlapping bets. It does not demonstrate sports performance or a trading edge. The research replay below needs separate data.
 
 ## What the project contains
 
-- **Pre-match forecasting:** sports-only BO1/BO3/BO5 series probabilities from player history and regional context.
-- **Market review:** compare forecasts with timestamped or archived bookmaker prices; fixed 50/50 logit shrinkage is evaluated as a separate candidate.
-- **Manual betting records:** review offers and track manually entered bets, wallet activity, and settlements.
-- **Tournament simulation:** exact, hybrid, and Monte Carlo methods support different tournament formats; match accuracy does not certify tournament distributions.
-- **Draft research:** predict champion picks and post-draft outcomes. Post-draft forecasts require locked-in draft information; they are not pre-match forecasts.
-- **Standalone props research:** historical distributions for Map 1 kills, Map 1 duration, and series map count. These are not live feature adapters or joint/parlay probability models.
+- **Forecasting:** player histories, ratings and regional context help estimate chances before a best-of-one, best-of-three or best-of-five series.
+- **Market review:** compare forecasts with recorded bookmaker prices, including a separate fixed 50/50 blend.
+- **Manual betting records:** review offers and track manually entered bets, wallet activity and settlements.
+- **Tournament simulation:** exact and sampled methods estimate tournament outcomes. Match accuracy alone does not prove those estimates are reliable.
+- **Draft research:** predict champion picks and outcomes after the draft. Post-draft forecasts require locked-in champions and are not pre-match forecasts.
+- **Additional research:** historical distributions for first-map kills, first-map duration and series length. These are not live forecasts or combined bet probabilities.
 
-Research results are kept separate from application-serving identities. C20R is a locally configured research identity, not a claim about a deployed model.
+Research results are separate from the application. C20R is configured locally; that does not mean it has been deployed.
 
 **Stack:** Python and PyTorch for modeling, FastAPI and React/TypeScript for the application, PostgreSQL/TimescaleDB for storage, and DVC for the historical replay.
 
@@ -71,7 +86,7 @@ Research results are kept separate from application-serving identities. C20R is 
 
 ## Match-model evidence
 
-C20R is the locally configured `fresh20 + regional` identity, version `c0-native-fresh20-2026-10-21-v1-regional-v1`. The table scores a historical 2026 assessment on **3,083 regional-supported series**; 20 of 3,103 assessment rows lack regional support and are not imputed.
+The locally configured C20R model combines `fresh20` with regional information. Its version is `c0-native-fresh20-2026-10-21-v1-regional-v1`. The table covers **3,083 historical 2026 series** with regional information. Another 20 of the 3,103 assessment series lack that information and are not filled in.
 
 | Model | Series | Log loss ↓ | Brier ↓ | ECE-10 |
 |---|---:|---:|---:|---:|
@@ -80,11 +95,11 @@ C20R is the locally configured `fresh20 + regional` identity, version `c0-native
 | Fresh20 without regional | 3,083 | 0.5354 | 0.1809 | 2.1% |
 | **C20R** (fresh20 + regional) | **3,083** | **0.5330** | **0.1800** | **1.9%** |
 
-This is an exposed historical development comparison. C20R failed required BO5/LPL replacement guards and is **not adopted**; lower aggregate loss does not establish a general improvement.
+These matches were available during development. C20R failed required checks for best-of-five matches and the LPL league and is **not adopted**. A lower overall loss does not establish a general improvement.
 
 ## Model versus bookmaker prices
 
-Matched fixtures, labels, and orientations. Negative ΔLL favors the sports model. “First observed” and “last retained” are recorded endpoints—not authenticated market open/close prices.
+Each comparison uses the same matches, results and team order. A negative difference in log loss favors the sports model. “First observed” and “last retained” are recorded prices, not verified market opening or closing prices.
 
 | Source | Endpoint | Fixtures | Sports LL | Market LL | Sports − market ΔLL CI |
 |---|---|---:|---:|---:|---:|
@@ -93,11 +108,11 @@ Matched fixtures, labels, and orientations. Negative ΔLL favors the sports mode
 | Pinnacle | First observed | 1,040 | 0.5588 | 0.5789 | [-0.0424, +0.0013] |
 | Pinnacle | Last retained | 993 | 0.5606 | 0.5487 | [-0.0171, +0.0312] |
 
-OddsPortal intervals are nominal 95%; Pinnacle intervals are 98.75% family-adjusted for four primary contrasts. These are historical endpoint comparisons, not authenticated open/close evaluations.
+OddsPortal intervals use 95% confidence; Pinnacle intervals use 98.75% to account for four main comparisons. The prices are historical observations, not verified opening or closing prices.
 
 ### Bookmaker scores by lead time
 
-For the lead-time scorecard, we use the Polish leave-one-out (LOO) consensus: it excludes the focal book and requires at least two distinct other books within 300 seconds. The broader individual-book comparison answers a different question; LOO eligibility depends on quote availability. Each row is a separate historical cohort, so differences are descriptive, not causal timing effects or evidence of a reliable long-lead advantage.
+For this table, the Polish leave-one-out (LOO) consensus combines fair probabilities from at least two other bookmakers observed within 300 seconds, averaging on the log-odds scale. It excludes the bookmaker being compared. Each row uses a different set of historical matches, so the differences do not prove that earlier timing causes better forecasts or offers a reliable advantage.
 
 | Time before start | Fixtures | LOO consensus LL | C20R LL | Hybrid-50 LL |
 |---|---:|---:|---:|---:|
@@ -141,7 +156,7 @@ The DVC pipeline is a retained historical workflow; it is not the entry point fo
 
 ## Recreate the numbers above
 
-The older **v4** scorecards above come from `scripts/reproduce_project_results.py`; the newer C20G scorecard is not in this aggregate. The script reads bound local artifacts, checks their hashes and saved reference results, and writes a new `project_summary.json` plus a replay receipt. It does **not** fit models, run neural inference, scrape, access a database, or use the network.
+The older **v4** scorecards above come from `scripts/reproduce_project_results.py`. This replay does not contain the newer C20G results. It reads the required local research files, checks their hashes against saved references and writes a new `project_summary.json` and replay receipt. It does **not** train models, run neural inference, scrape, access a database or use the network.
 
 From the repository root with Python 3.11+:
 
@@ -154,8 +169,15 @@ python -m venv .venv
   --output-dir "$(mktemp -d)/result"
 ```
 
-The README tables use `model_scores.regional_supported_3083`, `bookmaker_comparisons.{oddsportal,pinnacle}.endpoints`, `bookmaker_comparisons.polish.by_lead_bin`, and `production_opportunities.snapshot_weighted.recorded_close_clv` in the replay output. Reproduction requires bound local study artifacts under `data/`; they are not all in Git or downloaded by the script. `docs/results/project_summary.json` is the checked-in reference snapshot, not a fallback input. Reproduction checks saved-output consistency; it does not authenticate source clocks, forecast issuance, market closes, fills, or prospective performance.
+<details>
+<summary>Where to find these results in the JSON file</summary>
+
+The tables come from `model_scores.regional_supported_3083`, `bookmaker_comparisons.{oddsportal,pinnacle}.endpoints`, `bookmaker_comparisons.polish.by_lead_bin`, and `production_opportunities.snapshot_weighted.recorded_close_clv` in the replay output.
+
+</details>
+
+The required study files live under `data/`; not all are in Git, and the script does not download them. `docs/results/project_summary.json` is the checked-in reference, not a fallback input. The replay checks consistency with saved results; it cannot verify source timestamps, when forecasts were issued, market closes, actual bets or future performance.
 
 The replay data downloads anonymously from a public Hugging Face dataset through a commit-pinned, read-only DVC HTTP remote. No account, Google login, or ZIP extraction is required. Both `main` and `dev` contain this workflow. The GitHub Release remains a backup.
 
-MIT-licensed original source; third-party data and artifacts remain subject to their source terms and are not granted under this license. Research and education only; not financial advice. LoL-Breaker is not endorsed by Riot Games.
+Original source code is MIT-licensed. Third-party data and files remain subject to their own terms. This project is for research and education, not financial advice. LoL-Breaker is not endorsed by Riot Games.

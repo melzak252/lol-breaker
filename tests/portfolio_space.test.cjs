@@ -31,17 +31,22 @@ assert.notDeepEqual(
 const scenarios = require('../space/scenarios.json');
 for (const bo of ['1', '3', '5']) {
   for (const { a, b, p } of scenarios.matchups) {
-    for (const [left, right] of [[0, 0], [1, 2], [5, 4]]) {
+    for (let left = 0; left < 6; left++) for (let right = 0; right < 6; right++) {
       const lineups = [0, 0, 0, 0];
       lineups[a] = left;
       lineups[b] = right;
-      close(probability(scenarios, a, b, lineups, bo), p[bo][left][right]);
-      close(probability(scenarios, b, a, lineups, bo), 1 - p[bo][left][right]);
+      const expected = p[bo][left][right];
+      assert.ok(Number.isFinite(expected) && expected >= 0 && expected <= 1);
+      close(probability(scenarios, a, b, lineups, bo), expected);
+      close(probability(scenarios, b, a, lineups, bo), 1 - expected);
     }
   }
-  const distribution = champions(scenarios, [2, 0, 3, 1], [1, 2, 3, 4], bo);
-  close(distribution.reduce((sum, p) => sum + p, 0), 1);
-  assert.ok(distribution.every((p) => p >= 0 && p <= 1));
+  for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++)
+    for (let c = 0; c < 6; c++) for (let d = 0; d < 6; d++) {
+      const distribution = champions(scenarios, [2, 0, 3, 1], [a, b, c, d], bo);
+      close(distribution.reduce((sum, p) => sum + p, 0), 1);
+      assert.ok(distribution.every((p) => Number.isFinite(p) && p >= 0 && p <= 1));
+    }
 }
 
 // Exercise the browser's actual export validator without fetching or rendering.
@@ -59,14 +64,40 @@ const validExport = vm.runInContext('validExport', context);
 assert.equal(validExport(scenarios), true);
 for (const mutate of [
   (value) => { [value.matchups[0].a, value.matchups[0].b] = [value.matchups[0].b, value.matchups[0].a]; },
+  (value) => { value.matchups[1] = structuredClone(value.matchups[0]); },
   (value) => { value.matchups[0].p['3'][1][2] = 1.01; },
+  (value) => { value.matchups[0].p['5'][0][0] = NaN; },
   (value) => { value.matchups[0].p['1'][0].pop(); },
+  (value) => { delete value.matchups[0].p['3']; },
   (value) => { value.calibration.bins[0].n += 1; },
   (value) => { value.calibration.bins[0].mean = -0.1; },
   (value) => { value.teams[1].name = value.teams[0].name; },
+  (value) => { delete value.teams[0].name; },
+  (value) => { value.teams[0].name = '  '; },
+  (value) => { delete value.teams[0].players; },
+  (value) => { delete value.teams[0].alternates; },
+  (value) => { delete value.teams[0].alternateTeam; },
+  (value) => { value.teams[0].players.pop(); },
+  (value) => { value.teams[0].alternates.pop(); },
+  (value) => { value.teams[0].players[0] = ''; },
+  (value) => { value.teams[0].alternates[0] = '  '; },
+  (value) => { value.teams[0].players[0] = null; },
+  (value) => { value.teams[0].alternates[0] = value.teams[0].players[0]; },
+  (value) => { value.teams[0].players[1] = value.teams[0].players[0]; },
+  (value) => { value.teams[0].alternates[1] = value.teams[0].alternates[0]; },
+  (value) => { value.teams[1].players[0] = value.teams[0].players[0]; },
+  (value) => { value.teams[1].alternates[0] = value.teams[0].players[0]; },
+  (value) => { value.teams[1].alternates[0] = value.teams[0].alternates[0]; },
+  (value) => { value.teams[0].alternateTeam = '  '; },
+  (value) => { value.teams[0].alternateTeam = value.teams[0].name; },
+  (value) => { value.teams[0].alternateTeam = value.teams[1].name; },
+  (value) => { value.teams[1].alternateTeam = value.teams[0].alternateTeam; },
 ]) {
   const malformed = structuredClone(scenarios);
   mutate(malformed);
   assert.equal(validExport(malformed), false);
 }
+const stale = structuredClone(scenarios);
+stale.teams = stale.teams.map(({ name }) => ({ name }));
+assert.equal(validExport(stale), false);
 console.log('portfolio space numerical and export cases passed');
